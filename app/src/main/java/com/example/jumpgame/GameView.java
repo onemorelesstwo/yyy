@@ -20,6 +20,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
     private Thread gameThread;
     private volatile boolean isRunning = false;
     private volatile boolean isGameOver = false;
+    private volatile boolean showHint = true;  // 显示游戏提示
     private int score = 0;
 
     // 游戏对象
@@ -43,6 +44,8 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
     private final Paint gameOverPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint chargePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint chargeBgPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint hintPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint hintBgPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
     // 游戏回调
     private GameCallback callback;
@@ -80,6 +83,14 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
         chargePaint.setColor(Color.parseColor("#FFD93D"));
 
         chargeBgPaint.setColor(Color.parseColor("#555555"));
+
+        // 提示文字样式
+        hintPaint.setColor(Color.WHITE);
+        hintPaint.setTextSize(36);
+        hintPaint.setTextAlign(Paint.Align.CENTER);
+
+        // 提示背景
+        hintBgPaint.setColor(Color.parseColor("#80000000"));
     }
 
     public void setCallback(GameCallback callback) {
@@ -108,6 +119,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
     private void initGame() {
         score = 0;
         isGameOver = false;
+        showHint = true;
 
         player = new Player(screenWidth / 2f - 20f, screenHeight - 200f);
 
@@ -146,7 +158,6 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
 
     public void stopGame() {
         isRunning = false;
-        // 不在这里 join，避免死锁；线程会在 isRunning=false 后自然退出
     }
 
     public void restartGame() {
@@ -177,7 +188,6 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
                     draw(canvas);
                 }
             } catch (Exception e) {
-                // Surface 可能已被销毁
                 break;
             } finally {
                 if (canvas != null) {
@@ -272,6 +282,11 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
         // 分数
         canvas.drawText("Score: " + score, 30, 70, scorePaint);
 
+        // 游戏提示（首次显示）
+        if (showHint && !isGameOver) {
+            drawHint(canvas);
+        }
+
         // 游戏结束
         if (isGameOver) {
             canvas.drawText("Game Over!", screenWidth / 2f, screenHeight / 2f - 20, gameOverPaint);
@@ -280,6 +295,24 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
             canvas.drawText("Touch to restart", screenWidth / 2f, screenHeight / 2f + 110, scorePaint);
             scorePaint.setTextAlign(Paint.Align.LEFT);
         }
+    }
+
+    private void drawHint(Canvas canvas) {
+        // 提示背景框
+        float hintX = screenWidth / 2f;
+        float hintY = screenHeight / 2f + 180;
+        float boxWidth = 450;
+        float boxHeight = 100;
+        RectF hintRect = new RectF(hintX - boxWidth/2, hintY - 30, hintX + boxWidth/2, hintY + boxHeight - 30);
+        canvas.drawRoundRect(hintRect, 15, 15, hintBgPaint);
+
+        // 提示文字
+        hintPaint.setTextSize(32);
+        canvas.drawText("按住蓄力，松开跳跃", hintX, hintY + 10, hintPaint);
+        hintPaint.setTextSize(26);
+        hintPaint.setColor(Color.parseColor("#AAAAAA"));
+        canvas.drawText("蓄力越久，跳得越高", hintX, hintY + 45, hintPaint);
+        hintPaint.setColor(Color.WHITE);
     }
 
     private void gameOver() {
@@ -296,6 +329,10 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
             if (isGameOver) {
                 restartGame();
                 return true;
+            }
+            // 首次触摸隐藏提示
+            if (showHint) {
+                showHint = false;
             }
             if (player != null && !player.isJumping) {
                 isCharging = true;
@@ -343,7 +380,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
         }
 
         void jump(float power) {
-            if (power < 0.05f) power = 0.05f; // 最小跳跃力
+            if (power < 0.05f) power = 0.05f;
             velocityY = -jumpPower * (0.4f + power * 0.6f);
             isJumping = true;
         }
