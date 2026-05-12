@@ -1,0 +1,15 @@
+// Top-level build file - 纯离线模式
+buildscript {
+    repositories {
+        maven { url 'file://' + rootDir.parent + '/maven-repo' }
+    }
+    dependencies {
+        classpath 'com.android.tools.build:gradle:8.2.0'
+    }
+}
+
+allprojects {
+    repositories {
+        maven { url 'file://' + rootDir.parent + '/maven-repo' }
+    }
+}
