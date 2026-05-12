@@ -20,7 +20,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
     private Thread gameThread;
     private volatile boolean isRunning = false;
     private volatile boolean isGameOver = false;
-    private volatile boolean showHint = true;  // 显示游戏提示
+    private volatile boolean showHint = true;
     private int score = 0;
 
     // 游戏对象
@@ -35,9 +35,10 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
     // 触摸控制
     private boolean isCharging = false;
     private long chargeStartTime;
+    private float touchX = 0; // 记录触摸的 X 坐标
     private static final float MAX_CHARGE_TIME = 1000f;
 
-    // 画笔（在 init 中初始化，避免每次 draw 创建）
+    // 画笔
     private final Paint playerPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint platformPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint scorePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -46,6 +47,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
     private final Paint chargeBgPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint hintPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint hintBgPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint arrowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
     // 游戏回调
     private GameCallback callback;
@@ -84,13 +86,15 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
 
         chargeBgPaint.setColor(Color.parseColor("#555555"));
 
-        // 提示文字样式
         hintPaint.setColor(Color.WHITE);
-        hintPaint.setTextSize(36);
+        hintPaint.setTextSize(32);
         hintPaint.setTextAlign(Paint.Align.CENTER);
 
-        // 提示背景
         hintBgPaint.setColor(Color.parseColor("#80000000"));
+
+        arrowPaint.setColor(Color.parseColor("#FFFFFF80"));
+        arrowPaint.setStyle(Paint.Style.STROKE);
+        arrowPaint.setStrokeWidth(3);
     }
 
     public void setCallback(GameCallback callback) {
@@ -269,13 +273,16 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
             canvas.drawCircle(player.x + player.width / 2f, player.y + player.height / 2f,
                     player.width / 2f, playerPaint);
 
-            // 蓄力条背景
+            // 蓄力条
             if (isCharging && !player.isJumping) {
                 float barX = player.x - 10;
                 float barY = player.y - 18;
                 float barMaxWidth = player.width + 20;
                 canvas.drawRoundRect(new RectF(barX, barY, barX + barMaxWidth, barY + 8), 4, 4, chargeBgPaint);
                 canvas.drawRoundRect(new RectF(barX, barY, barX + barMaxWidth * player.chargePower, barY + 8), 4, 4, chargePaint);
+
+                // 方向指示箭头
+                drawDirectionArrow(canvas);
             }
         }
 
@@ -297,21 +304,53 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
         }
     }
 
+    private void drawDirectionArrow(Canvas canvas) {
+        float playerCenterX = player.x + player.width / 2f;
+        float playerCenterY = player.y + player.height / 2f;
+
+        // 计算方向：从玩家中心指向触摸点
+        float dx = touchX - playerCenterX;
+        float dist = Math.abs(dx);
+
+        if (dist < 5) return; // 几乎在正上方，不画箭头
+
+        float dir = dx > 0 ? 1 : -1;
+        float arrowLen = Math.min(dist * 0.3f, 60f) * player.chargePower;
+
+        float startX = playerCenterX + dir * 30;
+        float startY = playerCenterY;
+        float endX = startX + dir * arrowLen;
+        float endY = startY - arrowLen * 0.5f; // 略微向上倾斜
+
+        arrowPaint.setColor(Color.parseColor("#FFFFFF80"));
+        arrowPaint.setStrokeWidth(4);
+        canvas.drawLine(startX, startY, endX, endY, arrowPaint);
+
+        // 箭头头部
+        float angle = (float) Math.atan2(endY - startY, endX - startX);
+        float headLen = 12;
+        canvas.drawLine(endX, endY,
+                endX - headLen * (float) Math.cos(angle - 0.5f),
+                endY - headLen * (float) Math.sin(angle - 0.5f), arrowPaint);
+        canvas.drawLine(endX, endY,
+                endX - headLen * (float) Math.cos(angle + 0.5f),
+                endY - headLen * (float) Math.sin(angle + 0.5f), arrowPaint);
+    }
+
     private void drawHint(Canvas canvas) {
-        // 提示背景框
         float hintX = screenWidth / 2f;
-        float hintY = screenHeight / 2f + 180;
-        float boxWidth = 450;
-        float boxHeight = 100;
-        RectF hintRect = new RectF(hintX - boxWidth/2, hintY - 30, hintX + boxWidth/2, hintY + boxHeight - 30);
+        float hintY = screenHeight / 2f + 160;
+        float boxWidth = 520;
+        float boxHeight = 130;
+        RectF hintRect = new RectF(hintX - boxWidth / 2, hintY - 30, hintX + boxWidth / 2, hintY + boxHeight - 30);
         canvas.drawRoundRect(hintRect, 15, 15, hintBgPaint);
 
-        // 提示文字
-        hintPaint.setTextSize(32);
-        canvas.drawText("按住蓄力，松开跳跃", hintX, hintY + 10, hintPaint);
-        hintPaint.setTextSize(26);
+        hintPaint.setTextSize(30);
+        canvas.drawText("按住屏幕蓄力，松开跳跃", hintX, hintY + 8, hintPaint);
+        hintPaint.setTextSize(24);
         hintPaint.setColor(Color.parseColor("#AAAAAA"));
-        canvas.drawText("蓄力越久，跳得越高", hintX, hintY + 45, hintPaint);
+        canvas.drawText("触摸位置决定跳跃方向", hintX, hintY + 40, hintPaint);
+        canvas.drawText("按在角色左边向左跳，右边向右跳", hintX, hintY + 70, hintPaint);
         hintPaint.setColor(Color.WHITE);
     }
 
@@ -330,20 +369,23 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
                 restartGame();
                 return true;
             }
-            // 首次触摸隐藏提示
             if (showHint) {
                 showHint = false;
             }
             if (player != null && !player.isJumping) {
                 isCharging = true;
                 chargeStartTime = System.currentTimeMillis();
+                touchX = event.getX(); // 记录触摸位置
                 player.chargePower = 0;
             }
             return true;
         } else if (action == MotionEvent.ACTION_UP) {
             if (isCharging && player != null && !player.isJumping) {
                 isCharging = false;
-                player.jump(player.chargePower);
+                // 根据触摸位置计算跳跃方向
+                float playerCenterX = player.x + player.width / 2f;
+                float dx = event.getX() - playerCenterX;
+                player.jump(player.chargePower, dx);
                 player.chargePower = 0;
             }
             return true;
@@ -375,19 +417,36 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
             if (x < 0) { x = 0; velocityX = 0; }
             if (x + width > screenWidth) { x = screenWidth - width; velocityX = 0; }
 
-            // 摩擦力
-            velocityX *= 0.98f;
+            // 空气阻力
+            velocityX *= 0.99f;
         }
 
-        void jump(float power) {
+        void jump(float power, float directionX) {
             if (power < 0.05f) power = 0.05f;
+
+            // 垂直跳跃
             velocityY = -jumpPower * (0.4f + power * 0.6f);
+
+            // 水平方向：根据触摸位置相对于玩家的偏移
+            float maxHorizontalSpeed = 8f;
+            float horizontalRatio = Math.abs(directionX) / (screenWidth / 2f);
+            horizontalRatio = Math.min(horizontalRatio, 1.0f);
+            float horizontalSpeed = maxHorizontalSpeed * horizontalRatio * (0.5f + power * 0.5f);
+
+            if (directionX > 10) {
+                velocityX = horizontalSpeed; // 向右跳
+            } else if (directionX < -10) {
+                velocityX = -horizontalSpeed; // 向左跳
+            }
+            // 如果 directionX 在 [-10, 10] 之间，视为垂直跳
+
             isJumping = true;
         }
 
         void land(float platformY) {
             y = platformY - height;
             velocityY = 0;
+            velocityX = 0; // 落地后停止水平移动
             isJumping = false;
         }
 
