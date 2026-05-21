@@ -1,0 +1,62 @@
+{
+    "logs": [
+        {
+            "outputFile": "com.kingsunrain.jumpgame.app-merged_res-4:/values_values.arsc.flat",
+            "map": [
+                {
+                    "source": "/data/user/work/android-offline-build-env/jump-game/app/src/main/res/values/themes.xml",
+                    "from": {
+                        "startLines": "1",
+                        "startColumns": "4",
+                        "startOffsets": "16",
+                        "endLines": "3",
+                        "endColumns": "12",
+                        "endOffsets": "175"
+                    },
+                    "to": {
+                        "startLines": "20",
+                        "startColumns": "4",
+                        "startOffsets": "885",
+                        "endLines": "22",
+                        "endColumns": "12",
+                        "endOffsets": "1044"
+                    }
+                },
+                {
+                    "source": "/data/user/work/android-offline-build-env/jump-game/app/src/main/res/values/strings.xml",
+                    "from": {
+                        "startLines": "1,4,2,6,5,3",
+                        "startColumns": "4,4,4,4,4,4",
+                        "startOffsets": "16,141,57,229,188,100",
+                        "endColumns": "40,46,42,54,40,40",
+                        "endOffsets": "52,183,95,279,224,136"
+                    },
+                    "to": {
+                        "startLines": "14,15,16,17,18,19",
+                        "startColumns": "4,4,4,4,4,4",
+                        "startOffsets": "617,658,705,748,803,844",
+                        "endColumns": "40,46,42,54,40,40",
+                        "endOffsets": "653,700,743,798,839,880"
+                    }
+                },
+                {
+                    "source": "/data/user/work/android-offline-build-env/jump-game/app/src/main/res/values/colors.xml",
+                    "from": {
+                        "startLines": "9,7,10,11,12,13,2,3,4,5,6,8",
+                        "startColumns": "4,4,4,4,4,4,4,4,4,4,4,4",
+                        "startOffsets": "370,286,417,468,517,566,55,102,149,196,241,328",
+                        "endColumns": "46,41,50,48,48,50,46,46,46,44,44,41",
+                        "endOffsets": "412,323,463,512,561,612,97,144,191,236,281,365"
+                    },
+                    "to": {
+                        "startLines": "2,3,4,5,6,7,8,9,10,11,12,13",
+                        "startColumns": "4,4,4,4,4,4,4,4,4,4,4,4",
+                        "startOffsets": "55,102,144,195,244,293,344,391,438,485,530,575",
+                        "endColumns": "46,41,50,48,48,50,46,46,46,44,44,41",
+                        "endOffsets": "97,139,190,239,288,339,386,433,480,525,570,612"
+                    }
+                }
+            ]
+        }
+    ]
+}

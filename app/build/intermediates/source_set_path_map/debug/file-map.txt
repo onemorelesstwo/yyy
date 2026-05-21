@@ -1,0 +1,7 @@
+com.kingsunrain.jumpgame.app-pngs-0 /data/user/work/android-offline-build-env/jump-game/app/build/generated/res/pngs/debug
+com.kingsunrain.jumpgame.app-resValues-1 /data/user/work/android-offline-build-env/jump-game/app/build/generated/res/resValues/debug
+com.kingsunrain.jumpgame.app-packageDebugResources-2 /data/user/work/android-offline-build-env/jump-game/app/build/intermediates/incremental/debug/packageDebugResources/merged.dir
+com.kingsunrain.jumpgame.app-packageDebugResources-3 /data/user/work/android-offline-build-env/jump-game/app/build/intermediates/incremental/debug/packageDebugResources/stripped.dir
+com.kingsunrain.jumpgame.app-merged_res-4 /data/user/work/android-offline-build-env/jump-game/app/build/intermediates/merged_res/debug
+com.kingsunrain.jumpgame.app-debug-5 /data/user/work/android-offline-build-env/jump-game/app/src/debug/res
+com.kingsunrain.jumpgame.app-main-6 /data/user/work/android-offline-build-env/jump-game/app/src/main/res
